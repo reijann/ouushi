@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="A section-by-section walkthrough of how the KielSpace portfolio site is built." />
+<title>Reading KielSpace — how the site is built</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  :root{
+    --paper: #eef1f4;
+    --paper-panel: #e1e7ec;
+    --ink: #1b232e;
+    --ink-soft: #5c6b78;
+    --line: rgba(27,35,46,0.14);
+
+    --code-bg: #131a24;
+    --code-text: #cdd9e1;
+    --code-line: rgba(255,255,255,0.09);
+
+    --teal: #287d70;
+    --gold: #dd9a35;
+
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --font-sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+  }
+  h1, h2, h3{ font-family: var(--font-mono); margin: 0; letter-spacing: -0.01em; }
+  a{ color: inherit; text-decoration: none; }
+  code{ font-family: var(--font-mono); font-size: .87em; }
+  :focus-visible{ outline: 2px solid var(--teal); outline-offset: 3px; }
+
+  .entry p code, .entry-tag code, .lede code, .index-list code,
+  .a11y-list code, .note code, .trick code{
+    background: var(--paper-panel);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .panel-body code{ background: none; padding: 0; border-radius: 0; font-size: 1em; }
+  .hl{ color: var(--gold); }
+  .panel-body .hl{ font-weight: 600; }
+
+  /* Mobile drawer chrome */
+  .drawer-toggle{
+    display: none;
+    position: fixed; top: 16px; left: 16px; z-index: 60;
+    width: 40px; height: 40px;
+    align-items: center; justify-content: center;
+    background: var(--ink); color: var(--paper);
+    border: none; border-radius: var(--radius-sm);
+    font-size: 1.1rem; cursor: pointer;
+  }
+  .backdrop{
+    display: none; position: fixed; inset: 0;
+    background: rgba(27,35,46,0.35); z-index: 45;
+  }
+  .backdrop.show{ display: block; }
+
+  /* Index rail */
+  .index{
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: 268px;
+    padding: 30px 22px;
+    background: var(--paper);
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+    z-index: 50;
+  }
+  .index-head{ display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
+  .index-mark{
+    width: 34px; height: 34px; border-radius: var(--radius-sm);
+    background: var(--ink); color: var(--paper);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-weight: 700; font-size: .8rem;
+    flex-shrink: 0;
+  }
+  .index-title{ margin: 0; font-family: var(--font-mono); font-weight: 600; font-size: .82rem; }
+  .index-sub{ margin: 2px 0 0; font-size: .72rem; color: var(--ink-soft); }
+
+  .index-list{ list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .index-list a{
+    display: flex; flex-direction: column; gap: 3px;
+    padding: 9px 10px; border-radius: var(--radius-sm);
+    transition: background .15s ease;
+  }
+  .index-list a code{ font-size: .68rem; color: var(--teal); font-weight: 600; background: none; padding: 0; }
+  .index-list a span{ font-size: .78rem; color: var(--ink-soft); }
+  .index-list a:hover{ background: var(--paper-panel); }
+  .index-list li.active a{ background: var(--paper-panel); }
+  .index-list li.active a span{ color: var(--ink); font-weight: 600; }
+
+  /* Content column */
+  .content{
+    margin-left: 268px;
+    max-width: 760px;
+    padding: 72px 56px 100px;
+  }
+  .content-intro{ margin-bottom: 52px; }
+  .kicker{
+    font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .12em;
+    font-size: .72rem; color: var(--teal); font-weight: 600; margin: 0 0 12px;
+  }
+  .content-intro h1{ font-size: clamp(1.7rem, 3vw, 2.3rem); line-height: 1.25; }
+  .lede{ color: var(--ink-soft); font-size: 1rem; max-width: 62ch; margin-top: 16px; }
+
+  .entry{ padding-top: 52px; margin-top: 52px; border-top: 1px solid var(--line); scroll-margin-top: 28px; }
+  .entry:first-of-type{ border-top: none; margin-top: 0; padding-top: 0; }
+  .entry-tag{
+    font-family: var(--font-mono); font-size: .72rem; color: var(--ink-soft);
+    text-transform: uppercase; letter-spacing: .06em; margin: 0 0 10px;
+  }
+  .entry h2{ font-size: clamp(1.2rem, 2.4vw, 1.5rem); margin-bottom: 14px; }
+  .entry p{ margin: 0 0 16px; }
+
+  /* Code panel */
+  .panel{
+    background: var(--code-bg); border-radius: var(--radius-md);
+    overflow: hidden; margin: 18px 0;
+    box-shadow: 0 10px 24px rgba(19,26,36,0.2);
+  }
+  .panel-bar{
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 14px; border-bottom: 1px solid var(--code-line);
+  }
+  .panel-dot{ width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.18); }
+  .panel-label{ margin-left: 8px; font-family: var(--font-mono); font-size: .7rem; color: rgba(255,255,255,.5); }
+  .panel-body{
+    margin: 0; padding: 16px 18px; color: var(--code-text);
+    font-family: var(--font-mono); font-size: .82rem; line-height: 1.7;
+    overflow-x: auto; white-space: pre;
+  }
+
+  /* Note callout */
+  .note{
+    background: var(--paper-panel); border-left: 3px solid var(--gold);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 14px 18px; margin: 18px 0 0;
+  }
+  .note-tag{
+    font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase;
+    letter-spacing: .1em; color: var(--gold); font-weight: 700; margin: 0 0 6px;
+  }
+  .note p{ margin: 0; font-size: .92rem; }
+
+  /* Trick grid */
+  .trick-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0 0; }
+  .trick{ background: var(--paper-panel); border-radius: var(--radius-sm); padding: 16px 18px; }
+  .trick h3{ font-size: .85rem; margin: 0 0 6px; }
+  .trick p{ margin: 0; font-size: .85rem; color: var(--ink-soft); }
+
+  /* Tables */
+  table{ width: 100%; border-collapse: collapse; margin: 18px 0 0; font-size: .88rem; }
+  th, td{ text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  th{ font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+
+  .a11y-list{ margin: 0; padding-left: 1.2em; display: grid; gap: 10px; }
+  .a11y-list li{ color: var(--ink-soft); }
+  .a11y-list li code{ color: var(--ink); }
+
+  .closing{
+    margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--line);
+    color: var(--ink-soft); font-size: .85rem;
+  }
+
+  @media (max-width: 900px){
+    .content{ margin-left: 0; max-width: 640px; padding: 88px 24px 80px; }
+    .index{
+      transform: translateX(-100%);
+      transition: transform .25s ease;
+      box-shadow: 12px 0 30px rgba(27,35,46,0.15);
+    }
+    .index.open{ transform: translateX(0); }
+    .drawer-toggle{ display: flex; }
+    .trick-grid{ grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px){
+    .content{ padding: 88px 18px 60px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+  <button class="drawer-toggle" id="drawerToggle" aria-label="Toggle section index" aria-expanded="false">☰</button>
+  <div class="backdrop" id="backdrop"></div>
+
+  <aside class="index" id="indexRail">
+    <div class="index-head">
+      <span class="index-mark">KS</span>
+      <div>
+        <p class="index-title">Reading KielSpace</p>
+        <p class="index-sub">a walkthrough of the source</p>
+      </div>
+    </div>
+    <nav aria-label="Section index">
+      <ul class="index-list">
+        <li class="active"><a href="#overview"><code>file</code><span>The shape of the file</span></a></li>
+        <li><a href="#tokens"><code>:root</code><span>Design tokens</span></a></li>
+        <li><a href="#layout"><code>grid / flex</code><span>Layout system</span></a></li>
+        <li><a href="#navbar"><code>.navbar</code><span>The navbar</span></a></li>
+        <li><a href="#tricks"><code>::before</code><span>Signature CSS tricks</span></a></li>
+        <li><a href="#lists"><code>#notes</code><span>The list-style reference</span></a></li>
+        <li><a href="#script"><code>&lt;script&gt;</code><span>The JavaScript</span></a></li>
+        <li><a href="#responsive"><code>@media</code><span>Responsive breakpoints</span></a></li>
+        <li><a href="#a11y"><code>aria-*</code><span>Accessibility touches</span></a></li>
+        <li><a href="#real"><code>href="#"</code><span>What's real vs. decorative</span></a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <header class="content-intro">
+      <p class="kicker">A code walkthrough</p>
+      <h1>How KielSpace is put together</h1>
+      <p class="lede">KielSpace is Reijan's single-file portfolio site. This page goes through it top to bottom — the setup, the styling techniques, and the two behaviors running the whole thing — using the actual code as the reference.</p>
+    </header>
+
+    <section id="overview" class="entry">
+      <p class="entry-tag">SOURCE → the whole document</p>
+      <h2>The shape of the file</h2>
+      <p>KielSpace ships as one HTML file. The <code>&lt;head&gt;</code> pulls in two outside resources — Font Awesome for icons, Google Fonts for type — then a single <code>&lt;style&gt;</code> block holds every CSS rule, and one <code>&lt;script&gt;</code> at the bottom holds all the behavior. No build step, no separate files to keep in sync.</p>
+      <div class="panel">
+        <div class="panel-bar"><span class="panel-dot"></span><span class="panel-dot"></span><span class="panel-dot"></span><span class="panel-label">HTML</span></div>
+        <pre class="panel-body"><code>&lt;head&gt;
+  &lt;link rel="stylesheet" href=".../font-awesome/all.min.css" /&gt;
+  &lt;link href=".../fonts.googleapis.com/css2?family=Space+Grotesk...&amp;family=Inter..." rel="stylesheet" /&gt;
+  <span class="hl">&lt;style&gt;</span> ...every CSS rule... <span class="hl">&lt;/style&gt;</span>
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header class="navbar"&gt;...&lt;/header&gt;
+  &lt;main&gt;...&lt;/main&gt;
+  &lt;footer&gt;...&lt;/footer&gt;
+  <span class="hl">&lt;script&gt;</span> ...mobile menu + scroll-spy... <span class="hl">&lt;/script&gt;</span>
+&lt;/body&gt;</code></pre>
+      </div>
+      <div class="note">
+        <p class="note-tag">Trade-off</p>
+        <p>Single-file means you can open it anywhere with zero setup — no server, no <code>npm install</code>. It also means every edit means scrolling through one long file to find the right rule.</p>
+      </div>
+    </section>
+
+    <section id="tokens" class="entry">
+      <p class="entry-tag">SOURCE → <code>:root</code></p>
+      <h2>Design tokens</h2>
+      <p>Near the top of the style block, one <code>:root</code> rule defines every color, radius, and font the page uses as a CSS custom property. Everywhere else just references them with <code>var(--name)</code>.</p>
+      <div class="panel">
+        <div class="panel-bar"><span class="panel-dot"></span><span class="panel-dot"></span><span class="panel-dot"></span><span class="panel-label">CSS</span></div>
+        <pre class="panel-body"><code>:root{
+  --bg: #f6efe1;
+  <span class="hl">--rust: #b0501f;</span>
+  --mustard: #dda63f;
+  --olive: #7c7237;
+  --gradient: linear-gradient(120deg, var(--rust), var(--mustard) 50%, var(--olive) 85%);
+  --radius-lg: 24px;
+  --font-display: 'Space Grotesk', sans-serif;
+}</code></pre>
+      </div>
+      <div class="note">
+        <p class="note-tag">Why it matters</p>
+        <p>Change <code class="hl">--rust</code> once, here, and every button, icon, and gradient that references <code>var(--rust)</code> updates with it — no find-and-replace across the file.</p>
+      </div>
+    </section>
+
+    <section id="layout" class="entry">
+      <p class="entry-tag">SOURCE → <code>.hero</code>, <code>.navbar</code>, <code>.grid-4</code></p>
+      <h2>Two layout tools, used on purpose</h2>
+      <p>Grid shows up wherever the page needs real, defined columns — the hero, the about section, the skill and project cards. Flexbox shows up wherever it's really just one row of items that needs to line up and maybe wrap — the navbar, the tag chips, the footer links.</p>
+      <div class="panel">
+        <div class="panel-bar"><span class="panel-dot"></span><span class="panel-dot"></span><span class="panel-dot"></span><span class="panel-label">CSS</span></div>
+        <pre class="panel-body"><code><span class="hl">.hero</span>{ display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; }
+<span class="hl">.grid-4</span>{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+<span class="hl">.navbar</span>{ display: flex; align-items: center; gap: 16px; }
+<span class="hl">.tags</span>{ display: flex; gap: 8px; flex-wrap: wrap; }</code></pre>
+      </div>
+      <div class="note">
+        <p class="note-tag">Rule of thumb</p>
+        <p>Reach for Grid when laying out a two-dimensional block of content. Reach for Flex when it's really just aligning a single row — or wrapping rows — of items.</p>
+      </div>
+    </section>
+
+    <section id="navbar" class="entry">
+      <p class="entry-tag">SOURCE → <code>.navbar</code>, <code>.nav-links</code></p>
+      <h2>A bar that knows where you are</h2>
+      <p>The navbar sticks to the top of the viewport and blurs whatever scrolls behind it. The underline that slides in under whichever link is active isn't drawn by JavaScript at all — it's a pseudo-element sitting at zero width the whole time.</p>
+      <div class="panel">
+        <div class="panel-bar"><span class="panel-dot"></span><span class="panel-dot"></span><span class="panel-dot"></span><span class="panel-label">CSS</span></div>
+        <pre class="panel-body"><code>.navbar{
+  position: sticky; top: 0;
+  background: rgba(246,239,225,0.9);
+  <span class="hl">backdrop-filter: blur(14px);</span>
+}
+.nav-links li::after{
+  content: ""; position: absolute; inset: auto 14px 0 14px;
+  height: 3px; background: var(--gradient);
+  <span class="hl">transform: scaleX(0);</span>
+  transition: transform .25s ease;
+}
+.nav-links li.active::after{ <span class="hl">transform: scaleX(1);</span> }</code></pre>
+      </div>
+      <div class="note">
+        <p class="note-tag">How it animates</p>
+        <p>JavaScript only ever adds or removes the <code>active</code> class. CSS does all of the animating, growing that bar from <code>scaleX(0)</code> to <code>scaleX(1)</code> on its own.</p>
+      </div>
+    </section>
+
+    <section id="tricks" class="entry">
+      <p class="entry-tag">SOURCE → scattered across the style block</p>
+      <h2>Four small tricks doing a lot of the work</h2>
+      <p>None of these are complicated on their own, but they show up again and again across the page.</p>
+      <div class="trick-grid">
+        <div class="trick">
+          <h3>Gradient text</h3>
+          <p><code>background-clip: text; color: transparent;</code> clips a gradient to the exact shape of the letters — how "Kiel" and the footer logo get their color.</p>
+        </div>
+        <div class="trick">
+          <h3>Icon bullets</h3>
+          <p><code>content: "\f00c"</code> in a <code>::before</code> inserts a Font Awesome checkmark glyph in place of a normal list bullet.</p>
+        </div>
+        <div class="trick">
+          <h3>Pill shapes</h3>
+          <p><code>border-radius: 999px</code> — deliberately bigger than any element could need — forces fully round ends no matter the size.</p>
+        </div>
+        <div class="trick">
+          <h3>Hover lift</h3>
+          <p><code>transform: translateY(-4px)</code> plus a transition nudges cards upward on hover for a light "floating" feel.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="lists" class="entry">
+      <p class="entry-tag">SOURCE → <code>#notes</code></p>
+      <h2>A cheat sheet, built right into the page</h2>
+      <p>Partway down, the site includes a section that's really just a working reference for two CSS properties the author kept mixing up: <code>list-style-type</code> and <code>list-style-position</code>.</p>
+      <table>
+        <thead><tr><th>Value</th><th>Renders as</th></tr></thead>
+        <tbody>
+          <tr><td><code>disc</code></td><td>● filled circle — the default</td></tr>
+          <tr><td><code>circle</code></td><td>○ hollow circle</td></tr>
+          <tr><td><code>square</code></td><td>■ filled square</td></tr>
+          <tr><td><code>decimal</code></td><td>1, 2, 3…</td></tr>
+          <tr><td><code>decimal-leading-zero</code></td><td>01, 02, 03…</td></tr>
+          <tr><td><code>lower-roman</code></td><td>i, ii, iii…</td></tr>
+          <tr><td><code>upper-alpha</code></td><td>A, B, C…</td></tr>
+          <tr><td><code>none</code></td><td>no marker at all</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p class="note-tag">Why it's here</p>
+        <p>It's also why the navbar, footer, and tag lists all set <code class="hl">list-style-type: none</code> elsewhere in the file — those are UI lists, not reading lists, so the bullets get switched off.</p>
+      </div>
+    </section>
+
+    <section id="script" class="entry">
+      <p class="entry-tag">SOURCE → <code>&lt;script&gt;</code></p>
+      <h2>The JavaScript does exactly two things</h2>
+      <p>Open the mobile menu, and highlight whichever section is currently on screen. That's the entire script.</p>
+      <div class="panel">
+        <div class="panel-bar"><span class="panel-dot"></span><span class="panel-dot"></span><span class="panel-dot"></span><span class="panel-label">JS</span></div>
+        <pre class="panel-body"><code>toggle.addEventListener('click', () => {
+  const isOpen = navLinks.classList.toggle('open');
+  toggle.setAttribute('aria-expanded', isOpen);
+});
+
+const observer = new <span class="hl">IntersectionObserver</span>((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      // mark the matching nav link active
+    }
+  });
+}, { rootMargin: '-40% 0px -55% 0px' });</code></pre>
+      </div>
+      <div class="note">
+        <p class="note-tag">Why it's faster</p>
+        <p><code class="hl">IntersectionObserver</code> watches elements enter and leave the screen without a single <code>scroll</code> listener recalculating positions on every pixel scrolled. The index on the left side of this very page uses the same technique — watch it as you scroll.</p>
+      </div>
+    </section>
+
+    <section id="responsive" class="entry">
+      <p class="entry-tag">SOURCE → <code>@media</code></p>
+      <h2>Four breakpoints, one philosophy</h2>
+      <p>Each breakpoint removes a little more, rather than redesigning the page from scratch.</p>
+      <table>
+        <thead><tr><th>Width</th><th>What changes</th></tr></thead>
+        <tbody>
+          <tr><td><code>≤900px</code></td><td>Two-column sections stack to one; 4- and 3-column grids drop to 2</td></tr>
+          <tr><td><code>≤760px</code></td><td>The navbar search box shrinks to its icon only</td></tr>
+          <tr><td><code>≤700px</code></td><td>The navbar wraps and the links become a mobile dropdown</td></tr>
+          <tr><td><code>≤480px</code></td><td>Remaining grids drop to one column; badges hide</td></tr>
+          <tr><td><code>reduced motion</code></td><td>Every transition and smooth scroll turns off</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="a11y" class="entry">
+      <p class="entry-tag">SOURCE → scattered, plus the last rule in the file</p>
+      <h2>Small, cheap, easy to skip</h2>
+      <p>A handful of details that cost almost nothing to add and matter a lot to some visitors:</p>
+      <ul class="a11y-list">
+        <li><code>aria-label</code> on every icon-only link, since a magnifying glass or a bell icon has no text a screen reader can read</li>
+        <li><code>aria-expanded</code> on the menu button, kept in sync with whether the mobile menu is actually open</li>
+        <li><code>:focus-visible</code>, so keyboard users get a clear outline without mouse clicks getting one too</li>
+        <li><code>prefers-reduced-motion</code>, respected site-wide for visitors who've asked their OS to cut down on motion</li>
+      </ul>
+    </section>
+
+    <section id="real" class="entry">
+      <p class="entry-tag">SOURCE → <code>#contact</code>, <code>.nav-account</code></p>
+      <h2>Not everything here is wired up yet</h2>
+      <p>A few pieces look interactive but aren't connected to anything, which is worth knowing before you go looking for a bug:</p>
+      <ul class="a11y-list">
+        <li>The navbar search box, bell, and apps icon all point to <code>href="#"</code> — placeholders, not real destinations</li>
+        <li>The "Send Message" button is a plain <code>&lt;button type="button"&gt;</code>, not inside a <code>&lt;form&gt;</code>, with no click handler — clicking it does nothing yet</li>
+        <li>The footer's social icons are the same kind of placeholder, waiting on real profile links</li>
+      </ul>
+      <div class="note">
+        <p class="note-tag">Heads up</p>
+        <p>None of this is a mistake — it's a normal stage for a site still being built. Wiring the contact form up for real just needs a <code>&lt;form action="..."&gt;</code> pointed at a backend, or a small <code>fetch()</code> call in the script.</p>
+      </div>
+    </section>
+
+    <p class="closing">That's the whole file — one HTML document, around 250 lines of CSS, and about 30 lines of JavaScript.</p>
+  </main>
+
+  <script>
+    const drawerToggle = document.getElementById('drawerToggle');
+    const indexRail = document.getElementById('indexRail');
+    const backdrop = document.getElementById('backdrop');
+
+    function closeDrawer(){
+      indexRail.classList.remove('open');
+      backdrop.classList.remove('show');
+      drawerToggle.setAttribute('aria-expanded', 'false');
+      drawerToggle.textContent = '☰';
+    }
+    function openDrawer(){
+      indexRail.classList.add('open');
+      backdrop.classList.add('show');
+      drawerToggle.setAttribute('aria-expanded', 'true');
+      drawerToggle.textContent = '✕';
+    }
+    drawerToggle.addEventListener('click', () => {
+      indexRail.classList.contains('open') ? closeDrawer() : openDrawer();
+    });
+    backdrop.addEventListener('click', closeDrawer);
+    indexRail.querySelectorAll('a').forEach(link => link.addEventListener('click', closeDrawer));
+
+    const entries = document.querySelectorAll('main section[id]');
+    const indexItems = document.querySelectorAll('.index-list li');
+
+    const observer = new IntersectionObserver((obs) => {
+      obs.forEach(entry => {
+        if (entry.isIntersecting){
+          const id = entry.target.getAttribute('id');
+          indexItems.forEach(li => li.classList.remove('active'));
+          const match = document.querySelector(`.index-list a[href="#${id}"]`);
+          if (match) match.closest('li').classList.add('active');
+        }
+      });
+    }, { rootMargin: '-35% 0px -55% 0px' });
+
+    entries.forEach(sec => observer.observe(sec));
+  </script>
+
+</body>
+</html>

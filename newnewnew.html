@@ -3,34 +3,28 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>[Your Brand] — Navigation Bar Demo</title>
+<meta name="description" content="Personal site of Reijan Kiel A. Maghirang, an amateur backend developer studying at Tayabas Western Academy." />
+<title>KielSpace — Reijan Kiel A. Maghirang</title>
 
-<!-- Icon library (Font Awesome, free set) -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-<!-- Display + body typefaces -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 
 <style>
-  /* ============================================================
-     DESIGN TOKENS
-     ============================================================ */
   :root{
-    /* Warm, earthy palette: beige page background, brown ink for text,
-       yellow/rust/olive for accents and the gradient. Every color in
-       the page is defined once here — change a value in this block
-       and it updates everywhere that variable is used below. */
-    --bg: #f6efe1;            /* warm beige — page background */
-    --bg-panel: #efe2cb;      /* deeper cream — cards, panels */
-    --bg-panel-alt: #e9d9b8;  /* warm tan — alternating section backgrounds */
+    --bg: #f6efe1;
+    --bg-panel: #efe2cb;
+    --bg-panel-alt: #e9d9b8;
     --border: rgba(74,52,32,0.16);
-    --text: #3d2b1a;          /* espresso brown — primary text */
-    --text-muted: #8a7358;    /* soft taupe — secondary text */
+    --text: #3d2b1a;
+    --text-muted: #8a7358;
 
-    --rust: #b0501f;          /* burnt terracotta */
-    --mustard: #dda63f;       /* warm yellow */
-    --olive: #7c7237;         /* muted olive-yellow */
-    --espresso: #4a3320;      /* deep brown, adds depth to the gradient */
+    --rust: #b0501f;
+    --mustard: #dda63f;
+    --olive: #7c7237;
+    --espresso: #4a3320;
+    --cream: #f1e6d3;
+    --amber: #e79a52;
 
     --gradient: linear-gradient(120deg, var(--rust), var(--mustard) 50%, var(--olive) 85%);
     --gradient-soft: linear-gradient(120deg, rgba(176,80,31,0.14), rgba(221,166,63,0.18));
@@ -54,115 +48,129 @@
   }
   h1,h2,h3, .logo{ font-family: var(--font-display); margin: 0; }
   a{ color: inherit; text-decoration: none; }
-  img, .ph-box{ max-width: 100%; display: block; }
   section{ padding: 90px 6vw; }
   .section-head{ max-width: 640px; margin: 0 auto 48px; text-align: center; }
   .eyebrow{
     text-transform: uppercase; letter-spacing: .14em; font-size: .75rem;
-    color: var(--teal); font-weight: 600; margin-bottom: 10px;
+    color: var(--rust); font-weight: 600; margin-bottom: 10px;
   }
   .section-head h2{ font-size: clamp(1.6rem, 3vw, 2.4rem); }
   .section-head p{ color: var(--text-muted); margin-top: 12px; }
 
-  /* generic placeholder box — used everywhere real media/content will go */
-  .ph-box{
-    background: var(--gradient-soft);
-    border: 1px dashed rgba(255,255,255,0.18);
-    border-radius: var(--radius-md);
-    display: flex; align-items: center; justify-content: center;
-    color: var(--text-muted); font-size: .9rem; text-align: center;
-    min-height: 140px; padding: 16px;
-  }
-
-  /* ============================================================
-     NAVIGATION BAR
-     This is the core of the exercise: a <ul> of <li><a></a></li>
-     turned into a horizontal menu.
-
-     KEY PROPERTY: list-style-type
-     By default a <ul> renders each <li> with a bullet
-     (list-style-type: disc). Nav bars almost always set
-     list-style-type: none (or the shorthand list-style: none)
-     to strip that bullet away, since the visual separation is
-     handled instead by spacing, dividers, or backgrounds.
-     ============================================================ */
   .navbar{
     position: sticky; top: 0; z-index: 100;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 6vw;
-    background: rgba(11,14,26,0.75);
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 5vw;
+    background: rgba(246,239,225,0.9);
     backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--border);
   }
-  .logo{
-    font-size: 1.25rem; font-weight: 700;
-    background: var(--gradient);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+
+  .nav-left{ display: flex; align-items: center; gap: 10px; flex: 1 1 240px; min-width: 0; }
+  .brand-badge{
+    flex-shrink: 0;
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--gradient); color: var(--bg);
+    font-family: var(--font-display); font-weight: 700; font-size: .95rem;
   }
-  .logo span{ -webkit-text-fill-color: var(--text); color: var(--text); } /* "[Brand]" stays plain, mark stays gradient */
+  .nav-search{
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 999px; padding: 9px 16px;
+    width: 100%; max-width: 260px;
+    color: var(--text-muted);
+  }
+  .nav-search i{ font-size: .85rem; }
+  .nav-search input{
+    border: none; background: none; outline: none;
+    font-family: var(--font-body); font-size: .88rem; color: var(--text);
+    width: 100%;
+  }
+  .nav-search input::placeholder{ color: var(--text-muted); }
 
   .nav-links{
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     margin: 0;
     padding: 0;
-    list-style-type: none;   /* <-- removes the default bullet/disc markers */
+    list-style-type: none;
   }
   .nav-links li{ position: relative; }
 
   .nav-links a{
-    display: flex; align-items: center; gap: 8px;
-    padding: 10px 16px;
-    font-size: .93rem; font-weight: 500;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 8px 14px 9px;
+    font-size: .68rem; font-weight: 600;
     color: var(--text-muted);
     border-radius: var(--radius-sm);
-    transition: color .25s ease, transform .25s ease;
+    transition: background .2s ease, color .2s ease;
   }
-  .nav-links a i{ font-size: .85rem; opacity: .8; }
+  .nav-links a i{ font-size: 1.05rem; }
+  .nav-links a:hover{ background: var(--bg-panel-alt); color: var(--text); }
 
-  /* animated gradient underline on hover, drawn with a pseudo-element
-     rather than border so it can be positioned + animated smoothly */
-  .nav-links li:not(.cta-item)::after{
+  .nav-links li::after{
     content: "";
     position: absolute;
-    left: 16px; right: 16px; bottom: 4px;
-    height: 2px;
+    left: 14px; right: 14px; bottom: 0;
+    height: 3px; border-radius: 2px 2px 0 0;
     background: var(--gradient);
-    border-radius: 2px;
     transform: scaleX(0);
-    transform-origin: left;
-    transition: transform .3s ease;
+    transform-origin: center;
+    transition: transform .25s ease;
   }
-  .nav-links li:hover::after{ transform: scaleX(1); }
-  .nav-links a:hover{ color: var(--text); transform: translateY(-1px); }
-
-  .nav-links li.active a{ color: var(--text); }
+  .nav-links li:hover::after{ transform: scaleX(.6); }
+  .nav-links li.active a{ color: var(--rust); }
   .nav-links li.active::after{ transform: scaleX(1); }
 
-  /* Contact is styled as a filled pill button instead of a plain link,
-     showing how one <li> in the same list can carry a different role */
-  .cta-item a{
-    background: var(--gradient);
-    color: #0b0e1a;
-    font-weight: 600;
-    border-radius: 999px;
-    padding: 10px 18px;
+  .nav-account{
+    display: flex; align-items: center; gap: 8px;
+    margin: 0; padding: 0; flex: 1 1 160px; justify-content: flex-end;
+    list-style-type: none;
   }
-  .cta-item a:hover{ filter: brightness(1.08); transform: translateY(-1px) scale(1.02); }
+  .nav-account a{
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--bg-panel); color: var(--text);
+    font-size: 1rem;
+    transition: background .2s ease, transform .2s ease;
+  }
+  .nav-account a:hover{ background: var(--bg-panel-alt); transform: translateY(-1px); }
+  .nav-account .badge{
+    position: absolute; top: -3px; right: -3px;
+    min-width: 17px; height: 17px; padding: 0 4px;
+    border-radius: 999px; background: var(--rust); color: var(--bg);
+    font-size: .62rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--bg);
+  }
+  .profile-item a{ width: auto; border-radius: 999px; gap: 6px; padding: 0 10px 0 6px; }
+  .avatar{
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--gradient); color: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .68rem; font-weight: 700; font-family: var(--font-display);
+  }
+  .profile-item i{ font-size: .7rem; }
 
   .menu-toggle{
     display: none;
     background: none; border: 1px solid var(--border); color: var(--text);
     font-size: 1.1rem; padding: 8px 12px; border-radius: var(--radius-sm);
-    cursor: pointer;
+    cursor: pointer; flex-shrink: 0;
   }
 
-  /* ============================================================
-     HERO
-     ============================================================ */
+  .logo{
+    font-size: 1.1rem; font-weight: 700;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .logo span{ -webkit-text-fill-color: var(--text); color: var(--text); }
+
   .hero{
     padding-top: 110px;
     display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px;
@@ -183,20 +191,32 @@
     padding: 13px 26px; border-radius: 999px; font-weight: 600; font-size: .95rem;
     transition: transform .25s ease, filter .25s ease;
   }
-  .btn-primary{ background: var(--gradient); color: #0b0e1a; }
+  .btn-primary{ background: var(--gradient); color: var(--bg); }
   .btn-secondary{ border: 1px solid var(--border); color: var(--text); }
   .btn-primary:hover, .btn-secondary:hover{ transform: translateY(-2px); }
-  .hero-visual{ aspect-ratio: 4/3; }
 
-  /* ============================================================
-     ABOUT
-     ============================================================ */
+  .code-card{ background: var(--espresso); border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 20px 40px rgba(74,52,32,0.25); }
+  .code-card-bar{ display: flex; gap: 6px; padding: 12px 16px; background: rgba(0,0,0,.18); }
+  .dot{ width: 10px; height: 10px; border-radius: 50%; }
+  .dot-1{ background: #d9705f; }
+  .dot-2{ background: var(--mustard); }
+  .dot-3{ background: var(--olive); }
+  .code-card-body{
+    margin: 0; padding: 24px 22px; color: var(--cream);
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: .85rem; line-height: 1.8; white-space: pre; overflow-x: auto;
+  }
+  .code-kw{ color: var(--mustard); }
+  .code-cls{ color: var(--cream); font-weight: 600; }
+  .code-str{ color: var(--amber); }
+
   .about-grid{ display: grid; grid-template-columns: .8fr 1.2fr; gap: 48px; align-items: center; }
-  .about-image{ aspect-ratio: 1/1; }
+  .facts-card{ background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 26px; display: grid; gap: 20px; }
+  .fact{ display: flex; align-items: center; gap: 14px; }
+  .fact i{ width: 38px; height: 38px; border-radius: var(--radius-sm); background: var(--gradient-soft); color: var(--rust); display: flex; align-items: center; justify-content: center; font-size: .95rem; flex-shrink: 0; }
+  .fact-label{ display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); }
+  .fact-value{ display: block; font-size: .92rem; font-weight: 600; color: var(--text); margin-top: 2px; }
 
-  /* a second, different use of list-style-type: none — this list
-     replaces the removed marker with a custom icon via ::before,
-     a very common real-world pattern for feature/benefit lists */
   .feature-list{
     list-style-type: none;
     margin: 22px 0 0; padding: 0;
@@ -206,43 +226,37 @@
     padding-left: 30px; position: relative; color: var(--text-muted);
   }
   .feature-list li::before{
-    content: "\f00c"; /* check icon (Font Awesome glyph) */
+    content: "\f00c";
     font-family: "Font Awesome 6 Free"; font-weight: 900;
     position: absolute; left: 0; top: 2px;
-    color: var(--teal); font-size: .85rem;
+    color: var(--rust); font-size: .85rem;
   }
 
-  /* ============================================================
-     SERVICES
-     ============================================================ */
-  .card-grid-3{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-  .service-card, .blog-card{
+  .grid-3{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .grid-4{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .project-grid{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+
+  .panel-card{
     background: var(--bg-panel);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    padding: 28px;
+    padding: 26px;
     transition: transform .3s ease, border-color .3s ease;
   }
-  .service-card:hover, .blog-card:hover{ transform: translateY(-4px); border-color: rgba(255,255,255,0.2); }
-  .service-icon{
+  .panel-card:hover{ transform: translateY(-4px); border-color: rgba(74,52,32,0.3); }
+  .panel-card h3{ font-size: 1.05rem; margin-bottom: 8px; }
+  .panel-card p{ color: var(--text-muted); font-size: .92rem; }
+  .card-icon{
     width: 46px; height: 46px; border-radius: var(--radius-sm);
     background: var(--gradient-soft); display: flex; align-items: center; justify-content: center;
-    margin-bottom: 16px; color: var(--teal); font-size: 1.1rem;
+    margin-bottom: 16px; color: var(--rust); font-size: 1.1rem;
   }
-  .service-card h3, .blog-card h3{ font-size: 1.05rem; margin-bottom: 8px; }
-  .service-card p, .blog-card p{ color: var(--text-muted); font-size: .92rem; }
 
-  /* ============================================================
-     PORTFOLIO
-     ============================================================ */
-  .portfolio-grid{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-  .portfolio-grid .ph-box{ aspect-ratio: 3/4; }
+  .tags{ display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; list-style-type: none; padding: 0; }
+  .tags li{ background: var(--bg-panel-alt); color: var(--rust); font-size: .72rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
 
-  /* ============================================================
-     LEARN: list-style-type
-     A compact reference grid so every common value can be seen
-     side by side, each with the CSS that produced it.
-     ============================================================ */
+  .post-date{ display: block; text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; color: var(--text-muted); margin-bottom: 10px; font-weight: 600; }
+
   .type-grid{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
   .type-card{
     background: var(--bg-panel-alt); border: 1px solid var(--border);
@@ -252,10 +266,9 @@
   .type-card p{ margin: 0; font-size: .82rem; color: var(--text-muted); }
   .type-card code{
     display: inline-block; margin-top: 6px;
-    background: rgba(255,255,255,0.06); color: var(--gold);
+    background: rgba(74,52,32,0.08); color: var(--rust);
     padding: 3px 8px; border-radius: 6px; font-size: .78rem;
   }
-  /* the 8 reference values */
   .type-disc          li{ list-style-type: disc; }
   .type-circle        li{ list-style-type: circle; }
   .type-square        li{ list-style-type: square; }
@@ -268,12 +281,9 @@
 
   .position-compare{ display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px; }
   .position-compare .type-card ul{ min-height: auto; }
-  .type-inside  li{ list-style-position: inside; background: rgba(255,255,255,0.03); border-radius: 6px; margin-bottom: 4px; padding: 4px 8px;}
+  .type-inside  li{ list-style-position: inside; background: rgba(74,52,32,0.05); border-radius: 6px; margin-bottom: 4px; padding: 4px 8px;}
   .type-outside li{ list-style-position: outside; }
 
-  /* ============================================================
-     CONTACT
-     ============================================================ */
   .contact-box{
     max-width: 560px; margin: 0 auto;
     background: var(--bg-panel); border: 1px solid var(--border);
@@ -287,38 +297,38 @@
   }
   .contact-box button{
     justify-self: start; border: none; cursor: pointer;
-    background: var(--gradient); color: #0b0e1a; font-weight: 600;
+    background: var(--gradient); color: var(--bg); font-weight: 600;
     padding: 12px 26px; border-radius: 999px;
   }
 
-  /* ============================================================
-     FOOTER
-     Two more lists here: a quick-links list and a social-icons
-     list — both use list-style-type: none, since footer lists
-     are laid out with flex/gap rather than markers, same idea
-     as the top nav.
-     ============================================================ */
   footer{ padding: 60px 6vw 40px; border-top: 1px solid var(--border); }
   .footer-grid{ display: flex; justify-content: space-between; flex-wrap: wrap; gap: 32px; margin-bottom: 32px; }
   .footer-links, .footer-social{
     list-style-type: none; display: flex; gap: 22px; margin: 0; padding: 0; flex-wrap: wrap;
   }
   .footer-links a, .footer-social a{ color: var(--text-muted); font-size: .9rem; transition: color .2s ease; }
-  .footer-links a:hover, .footer-social a:hover{ color: var(--teal); }
+  .footer-links a:hover, .footer-social a:hover{ color: var(--rust); }
   .footer-social a{ font-size: 1rem; }
   .footer-bottom{ color: var(--text-muted); font-size: .82rem; text-align: center; }
 
-  /* ============================================================
-     RESPONSIVE
-     ============================================================ */
   @media (max-width: 900px){
     .hero, .about-grid, .position-compare{ grid-template-columns: 1fr; }
-    .card-grid-3{ grid-template-columns: 1fr 1fr; }
-    .portfolio-grid{ grid-template-columns: 1fr 1fr; }
+    .grid-3, .grid-4{ grid-template-columns: 1fr 1fr; }
+    .project-grid{ grid-template-columns: 1fr; }
     .type-grid{ grid-template-columns: 1fr 1fr; }
   }
+  @media (max-width: 760px){
+    .nav-search{ max-width: none; width: auto; padding: 9px; }
+    .nav-search input{ display: none; }
+  }
   @media (max-width: 700px){
-    .menu-toggle{ display: block; }
+    .navbar{ flex-wrap: wrap; }
+    .nav-left{ order: 1; }
+    .menu-toggle{ display: block; order: 2; }
+    .nav-account{ order: 3; }
+    .navbar > nav{ order: 4; }
+    .nav-account li:nth-child(3){ display: none; }
+
     .nav-links{
       list-style-type: none;
       position: absolute; top: 100%; left: 0; right: 0;
@@ -327,124 +337,186 @@
       max-height: 0; overflow: hidden; transition: max-height .3s ease;
     }
     .nav-links.open{ max-height: 420px; }
-    .nav-links li:not(.cta-item)::after{ display: none; }
-    .nav-links a{ padding: 16px 6vw; border-radius: 0; }
-    .cta-item{ padding: 12px 6vw 16px; }
-    .cta-item a{ display: inline-flex; }
-    .card-grid-3, .portfolio-grid, .type-grid{ grid-template-columns: 1fr 1fr; }
+    .nav-links li::after{ display: none; }
+    .nav-links a{
+      flex-direction: row; justify-content: flex-start; gap: 10px;
+      padding: 14px 6vw; border-radius: 0; font-size: .9rem;
+    }
+    .nav-links a i{ font-size: .95rem; width: 18px; }
+    .grid-3, .grid-4{ grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 480px){
-    .card-grid-3, .portfolio-grid, .type-grid{ grid-template-columns: 1fr; }
+    .grid-3, .grid-4, .type-grid{ grid-template-columns: 1fr; }
+    .nav-account .badge{ display: none; }
   }
 
-  /* respect reduced-motion preferences */
   @media (prefers-reduced-motion: reduce){
     *{ transition: none !important; scroll-behavior: auto !important; }
   }
 
-  :focus-visible{ outline: 2px solid var(--teal); outline-offset: 3px; }
+  :focus-visible{ outline: 2px solid var(--rust); outline-offset: 3px; }
 </style>
 </head>
 <body>
 
-  <!-- ============ NAV BAR ============ -->
   <header class="navbar">
-    <a href="#home" class="logo">[<span>Your Brand</span>]</a>
+    <div class="nav-left">
+      <a href="#home" class="brand-badge" aria-label="KielSpace home">KS</a>
+      <div class="nav-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Search" />
+      </div>
+    </div>
+
+    <nav>
+      <ul class="nav-links" id="navLinks">
+        <li class="active"><a href="#home"><i class="fa-solid fa-house"></i>Home</a></li>
+        <li><a href="#about"><i class="fa-solid fa-user"></i>About</a></li>
+        <li><a href="#skills"><i class="fa-solid fa-code"></i>Skills</a></li>
+        <li><a href="#projects"><i class="fa-solid fa-diagram-project"></i>Projects</a></li>
+        <li><a href="#notes"><i class="fa-solid fa-list"></i>Notes</a></li>
+        <li><a href="#blog"><i class="fa-solid fa-pen-nib"></i>Blog</a></li>
+      </ul>
+    </nav>
 
     <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
       <i class="fa-solid fa-bars"></i>
     </button>
 
-    <ul class="nav-links" id="navLinks">
-      <li class="active"><a href="#home"><i class="fa-solid fa-house"></i>Home</a></li>
-      <li><a href="#about"><i class="fa-solid fa-user"></i>About</a></li>
-      <li><a href="#services"><i class="fa-solid fa-briefcase"></i>Services</a></li>
-      <li><a href="#portfolio"><i class="fa-solid fa-images"></i>Portfolio</a></li>
-      <li><a href="#list-style-type"><i class="fa-solid fa-list"></i>Learn</a></li>
-      <li><a href="#blog"><i class="fa-solid fa-pen-nib"></i>Blog</a></li>
-      <li class="cta-item"><a href="#contact"><i class="fa-solid fa-envelope"></i>Contact</a></li>
+    <ul class="nav-account">
+      <li><a href="#contact" aria-label="Messages"><i class="fa-solid fa-comment-dots"></i><span class="badge">2</span></a></li>
+      <li><a href="#" aria-label="Notifications"><i class="fa-regular fa-bell"></i><span class="badge">5</span></a></li>
+      <li><a href="#" aria-label="Apps"><i class="fa-solid fa-grip"></i></a></li>
+      <li class="profile-item"><a href="#" aria-label="Profile"><span class="avatar">RM</span><i class="fa-solid fa-chevron-down"></i></a></li>
     </ul>
   </header>
 
   <main>
 
-    <!-- ============ HERO ============ -->
     <section class="hero" id="home">
       <div>
-        <p class="eyebrow">[ Tagline Placeholder ]</p>
-        <h1>[ Big Headline Goes <span class="accent">Here</span> ]</h1>
-        <p class="hero-sub">[Subheading placeholder — one or two sentences introducing your brand, product, or page. Swap this for real copy.]</p>
+        <p class="eyebrow">Backend Developer</p>
+        <h1>Hey, I'm <span class="accent">Kiel</span>.</h1>
+        <p class="hero-sub">I'm Reijan Kiel A. Maghirang, an amateur backend developer studying at Tayabas Western Academy. KielSpace is where I keep the things I build and learn along the way.</p>
         <div class="hero-actions">
-          <a href="#contact" class="btn-primary">[ Primary CTA ]</a>
-          <a href="#about" class="btn-secondary">[ Secondary CTA ]</a>
+          <a href="#projects" class="btn-primary">See my projects</a>
+          <a href="#contact" class="btn-secondary">Get in touch</a>
         </div>
       </div>
-      <div class="ph-box hero-visual">[ Hero Image / Illustration Placeholder ]</div>
+      <div class="code-card">
+        <div class="code-card-bar">
+          <span class="dot dot-1"></span><span class="dot dot-2"></span><span class="dot dot-3"></span>
+        </div>
+        <pre class="code-card-body"><span class="code-kw">class</span> <span class="code-cls">Developer</span>:
+    name = <span class="code-str">"Reijan Kiel A. Maghirang"</span>
+    role = <span class="code-str">"Backend Developer"</span>
+    school = <span class="code-str">"Tayabas Western Academy"</span>
+    status = <span class="code-str">"Still learning, still building"</span></pre>
+      </div>
     </section>
 
-    <!-- ============ ABOUT ============ -->
     <section id="about">
       <div class="about-grid">
-        <div class="ph-box about-image">[ About Image Placeholder ]</div>
+        <div class="facts-card">
+          <div class="fact">
+            <i class="fa-solid fa-location-dot"></i>
+            <div><span class="fact-label">Based in</span><span class="fact-value">Candelaria, Quezon</span></div>
+          </div>
+          <div class="fact">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <div><span class="fact-label">Studying at</span><span class="fact-value">Tayabas Western Academy</span></div>
+          </div>
+          <div class="fact">
+            <i class="fa-solid fa-server"></i>
+            <div><span class="fact-label">Focus</span><span class="fact-value">Backend Development</span></div>
+          </div>
+          <div class="fact">
+            <i class="fa-solid fa-seedling"></i>
+            <div><span class="fact-label">Level</span><span class="fact-value">Amateur, still learning</span></div>
+          </div>
+        </div>
         <div>
-          <p class="eyebrow">[ About ]</p>
-          <h2>[ About Section Title Placeholder ]</h2>
-          <p style="color:var(--text-muted); margin-top:14px;">[Placeholder paragraph. Replace with real content describing your brand, mission, or story — two to three sentences is usually enough for this spot.]</p>
+          <p class="eyebrow">About</p>
+          <h2>A bit about me</h2>
+          <p style="color:var(--text-muted); margin-top:14px;">I'm Reijan Kiel A. Maghirang, and around here I go by KielSpace. I'm an amateur backend developer currently studying at Tayabas Western Academy. I'm still early in this, figuring out how servers, databases, and APIs fit together, and building small projects along the way to practice what I'm learning.</p>
           <ul class="feature-list">
-            <li>[ Feature / Benefit Placeholder One ]</li>
-            <li>[ Feature / Benefit Placeholder Two ]</li>
-            <li>[ Feature / Benefit Placeholder Three ]</li>
+            <li>Learning backend development with Python</li>
+            <li>Practicing by building small REST APIs</li>
+            <li>Trying to write code I can still understand later</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- ============ SERVICES ============ -->
-    <section id="services" style="background:var(--bg-panel-alt);">
+    <section id="skills" style="background:var(--bg-panel-alt);">
       <div class="section-head">
-        <p class="eyebrow">[ What We Do ]</p>
-        <h2>[ Services Section Title ]</h2>
-        <p>[Short placeholder description of this section.]</p>
+        <p class="eyebrow">Skills</p>
+        <h2>What I work with</h2>
+        <p>The languages and tools I use most while learning backend development.</p>
       </div>
-      <div class="card-grid-3">
-        <div class="service-card">
-          <div class="service-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-          <h3>[ Service Name One ]</h3>
-          <p>[Placeholder description text for this service. Two lines is a good target length.]</p>
+      <div class="grid-4">
+        <div class="panel-card">
+          <div class="card-icon"><i class="fa-brands fa-html5"></i></div>
+          <h3>HTML</h3>
+          <p>For structuring pages and content.</p>
         </div>
-        <div class="service-card">
-          <div class="service-icon"><i class="fa-solid fa-layer-group"></i></div>
-          <h3>[ Service Name Two ]</h3>
-          <p>[Placeholder description text for this service. Two lines is a good target length.]</p>
+        <div class="panel-card">
+          <div class="card-icon"><i class="fa-brands fa-css3-alt"></i></div>
+          <h3>CSS</h3>
+          <p>For styling everything, one flexbox rule at a time.</p>
         </div>
-        <div class="service-card">
-          <div class="service-icon"><i class="fa-solid fa-chart-line"></i></div>
-          <h3>[ Service Name Three ]</h3>
-          <p>[Placeholder description text for this service. Two lines is a good target length.]</p>
+        <div class="panel-card">
+          <div class="card-icon"><i class="fa-brands fa-square-js"></i></div>
+          <h3>JavaScript</h3>
+          <p>For adding interactivity on the frontend.</p>
+        </div>
+        <div class="panel-card">
+          <div class="card-icon"><i class="fa-brands fa-python"></i></div>
+          <h3>Python</h3>
+          <p>My main language for backend work and small scripts.</p>
         </div>
       </div>
     </section>
 
-    <!-- ============ PORTFOLIO ============ -->
-    <section id="portfolio">
+    <section id="projects">
       <div class="section-head">
-        <p class="eyebrow">[ Selected Work ]</p>
-        <h2>[ Portfolio Section Title ]</h2>
+        <p class="eyebrow">Projects</p>
+        <h2>Some things I've built</h2>
+        <p>Small projects I've worked on while learning, mostly for school or just for practice.</p>
       </div>
-      <div class="portfolio-grid">
-        <div class="ph-box">[ Project 1 ]</div>
-        <div class="ph-box">[ Project 2 ]</div>
-        <div class="ph-box">[ Project 3 ]</div>
-        <div class="ph-box">[ Project 4 ]</div>
+      <div class="project-grid">
+        <div class="panel-card">
+          <div class="card-icon"><i class="fa-solid fa-list-check"></i></div>
+          <h3>Simple Task Manager API</h3>
+          <p>A small REST API for creating and tracking to-do items, my first real attempt at backend development.</p>
+          <ul class="tags"><li>Python</li><li>Flask</li></ul>
+        </div>
+        <div class="panel-card">
+          <div class="card-icon"><i class="fa-solid fa-calculator"></i></div>
+          <h3>Grade Calculator</h3>
+          <p>A script that computes an average grade from a list of scores, built to save myself some math during exam season.</p>
+          <ul class="tags"><li>Python</li></ul>
+        </div>
+        <div class="panel-card">
+          <div class="card-icon"><i class="fa-solid fa-globe"></i></div>
+          <h3>This Website</h3>
+          <p>KielSpace itself, built to practice HTML and CSS while learning how a real navigation bar comes together.</p>
+          <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+        </div>
+        <div class="panel-card">
+          <div class="card-icon"><i class="fa-solid fa-book"></i></div>
+          <h3>Library Borrowing System</h3>
+          <p>A school project prototype for tracking borrowed books and due dates.</p>
+          <ul class="tags"><li>Python</li><li>SQLite</li></ul>
+        </div>
       </div>
     </section>
 
-    <!-- ============ LEARN: list-style-type ============ -->
-    <section id="list-style-type" style="background:var(--bg-panel-alt);">
+    <section id="notes" style="background:var(--bg-panel-alt);">
       <div class="section-head">
-        <p class="eyebrow">[ Reference ]</p>
-        <h2>Learn: list-style-type</h2>
-        <p>Every &lt;ul&gt; renders markers by default. <code style="background:rgba(255,255,255,.06); padding:2px 6px; border-radius:5px;">list-style-type</code> controls what those markers look like — this is exactly the property the nav bar above sets to <code style="background:rgba(255,255,255,.06); padding:2px 6px; border-radius:5px;">none</code>.</p>
+        <p class="eyebrow">Notes</p>
+        <h2>list-style-type, for future me</h2>
+        <p>I kept mixing these up while building this site's nav bar, so here's a quick reference I'm keeping for myself.</p>
       </div>
 
       <div class="type-grid">
@@ -478,7 +550,7 @@
         </div>
         <div class="type-card">
           <ul class="type-none"><li>Item</li><li>Item</li><li>Item</li></ul>
-          <p>No marker — used for nav bars, footers, custom bullets</p><code>none</code>
+          <p>No marker, used for nav bars, footers, custom bullets</p><code>none</code>
         </div>
       </div>
 
@@ -489,86 +561,88 @@
         </div>
         <div class="type-card">
           <ul class="type-outside"><li>Wraps back to the left edge, marker sits outside the content box</li></ul>
-          <p>Default behavior — marker hangs in its own margin</p><code>list-style-position: outside</code>
+          <p>Default behavior, marker hangs in its own margin</p><code>list-style-position: outside</code>
         </div>
       </div>
     </section>
 
-    <!-- ============ BLOG ============ -->
     <section id="blog">
       <div class="section-head">
-        <p class="eyebrow">[ Latest ]</p>
-        <h2>[ Blog Section Title ]</h2>
+        <p class="eyebrow">Blog</p>
+        <h2>Things I've written</h2>
       </div>
-      <div class="card-grid-3">
-        <div class="blog-card">
-          <p class="eyebrow" style="color:var(--text-muted);">[ Date Placeholder ]</p>
-          <h3>[ Blog Post Title One ]</h3>
-          <p>[Short placeholder excerpt describing what this post is about.]</p>
+      <div class="grid-3">
+        <div class="panel-card">
+          <span class="post-date">August 2026</span>
+          <h3>Starting My Backend Journey</h3>
+          <p>Why I decided to focus on backend development first, and what I'm hoping to figure out along the way.</p>
         </div>
-        <div class="blog-card">
-          <p class="eyebrow" style="color:var(--text-muted);">[ Date Placeholder ]</p>
-          <h3>[ Blog Post Title Two ]</h3>
-          <p>[Short placeholder excerpt describing what this post is about.]</p>
+        <div class="panel-card">
+          <span class="post-date">July 2026</span>
+          <h3>What I Learned Building My First API</h3>
+          <p>A few things that clicked, and a few that didn't, while building my task manager API.</p>
         </div>
-        <div class="blog-card">
-          <p class="eyebrow" style="color:var(--text-muted);">[ Date Placeholder ]</p>
-          <h3>[ Blog Post Title Three ]</h3>
-          <p>[Short placeholder excerpt describing what this post is about.]</p>
+        <div class="panel-card">
+          <span class="post-date">June 2026</span>
+          <h3>Notes From My First Semester</h3>
+          <p>Balancing schoolwork at Tayabas Western Academy with teaching myself to code.</p>
         </div>
       </div>
     </section>
 
-    <!-- ============ CONTACT ============ -->
     <section id="contact" style="background:var(--bg-panel-alt);">
       <div class="section-head">
-        <p class="eyebrow">[ Get In Touch ]</p>
-        <h2>[ Contact Section Title ]</h2>
+        <p class="eyebrow">Contact</p>
+        <h2>Get in touch</h2>
+        <p>Have a question, a project idea, or just want to say hi? Send me a message.</p>
       </div>
       <div class="contact-box">
-        <input type="text" placeholder="[ Name Placeholder ]" />
-        <input type="email" placeholder="[ Email Placeholder ]" />
-        <textarea rows="4" placeholder="[ Message Placeholder ]"></textarea>
-        <button type="button">[ Submit Placeholder ]</button>
+        <input type="text" placeholder="Your Name" />
+        <input type="email" placeholder="Your Email" />
+        <textarea rows="4" placeholder="Your Message"></textarea>
+        <button type="button">Send Message</button>
       </div>
     </section>
 
   </main>
 
-  <!-- ============ FOOTER ============ -->
   <footer>
     <div class="footer-grid">
       <div>
-        <a href="#home" class="logo" style="font-size:1.1rem;">[<span>Your Brand</span>]</a>
-        <p style="color:var(--text-muted); font-size:.85rem; margin-top:10px; max-width:32ch;">[Placeholder tagline or short description for the footer.]</p>
+        <a href="#home" class="logo">Kiel<span>Space</span></a>
+        <p style="color:var(--text-muted); font-size:.85rem; margin-top:10px; max-width:32ch;">Backend developer in training, always building something.</p>
       </div>
       <ul class="footer-links">
         <li><a href="#home">Home</a></li>
         <li><a href="#about">About</a></li>
-        <li><a href="#services">Services</a></li>
-        <li><a href="#portfolio">Portfolio</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#notes">Notes</a></li>
         <li><a href="#blog">Blog</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
       <ul class="footer-social">
-        <li><a href="#" aria-label="Twitter / X"><i class="fa-brands fa-x-twitter"></i></a></li>
-        <li><a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a></li>
-        <li><a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
         <li><a href="#" aria-label="GitHub"><i class="fa-brands fa-github"></i></a></li>
+        <li><a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
+        <li><a href="#" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a></li>
+        <li><a href="#" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
       </ul>
     </div>
-    <p class="footer-bottom">[ © Year Placeholder — Your Brand. All rights reserved. ]</p>
+    <p class="footer-bottom">© 2026 KielSpace. Built by Reijan Kiel A. Maghirang.</p>
   </footer>
 
   <script>
-    // Mobile menu toggle
     const toggle = document.getElementById('menuToggle');
     const navLinks = document.getElementById('navLinks');
+
     toggle.addEventListener('click', () => {
       const isOpen = navLinks.classList.toggle('open');
       toggle.setAttribute('aria-expanded', isOpen);
-      toggle.innerHTML = isOpen ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+      toggle.innerHTML = isOpen
+        ? '<i class="fa-solid fa-xmark"></i>'
+        : '<i class="fa-solid fa-bars"></i>';
     });
+
     navLinks.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', () => {
         navLinks.classList.remove('open');
@@ -577,19 +651,20 @@
       });
     });
 
-    // Highlight the active nav item as each section scrolls into view
     const sections = document.querySelectorAll('main section[id]');
-    const navItems = document.querySelectorAll('.nav-links li');
+    const navItems = document.querySelectorAll('.navbar li');
+
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           const id = entry.target.getAttribute('id');
           navItems.forEach(li => li.classList.remove('active'));
-          const match = document.querySelector(`.nav-links a[href="#${id}"]`);
+          const match = document.querySelector(`.navbar a[href="#${id}"]`);
           if (match) match.closest('li').classList.add('active');
         }
       });
     }, { rootMargin: '-40% 0px -55% 0px' });
+
     sections.forEach(sec => observer.observe(sec));
   </script>
 
